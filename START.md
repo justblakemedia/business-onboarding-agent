@@ -1,6 +1,6 @@
 # Your Business Onboarding Agent
 
-Version 1.0.0 | **Start here. One file, one prompt. No installation.**
+Version 1.0.1 | **Start here. One file, one prompt. No installation.**
 
 1. Open your existing business project, or start a private conversation in ChatGPT, Codex, Claude, Claude Code, Gemini, Muse or Grok Bot.
 2. Upload or attach this file (a link is enough only if your AI can read it). Connect the business email, Drive and other relevant accounts using the app's own authorization screen when asked. A GitHub account is optional, but useful for a shared source of truth.
@@ -30,7 +30,7 @@ Next, identify the available connectors for Gmail, Google Drive, meeting notes (
 
 Prefer the correct existing project and source structure. Reuse the current owners of facts, existing skills and workflows, and verified private repositories; do not create a duplicate wiki, project, agent or scheduler just to prove onboarding. If source records are conflicting, record both with date, authority and status. Preserve unrelated work. Keep signed/approved facts, owner-reported facts, historical outcomes, proposals and unknowns distinct; later or newer does not alone mean approved.
 
-For a new business, build the following minimal structure in a separate private/local workspace (merge equivalents in an existing project):
+For a new business, build the following minimal structure in a separate private/local workspace (merge equivalents in an existing project). If the full starter package is available, its blank business-context template can be copied into that separate destination; the standalone START file remains sufficient:
 
 - README.md: what this business workspace is, where to begin, current scope and exact repository link only after verified.
 - AGENTS.md: instructions to read the index, current priorities and relevant pages for ordinary work; rules for source-backed updates and private saves.
@@ -65,7 +65,7 @@ If the typed prompt does not approve creation or the approved owner/file scope i
 
 If no scheduler exists in this host, prepare a manual refresh prompt and runbook instead of claiming automatic intake. If the scheduler cannot access the approved project files, connectors, or remote writer, keep automation pending; the user may choose an eligible host for the one writer. Do not install a duplicate schedule in a secondary assistant. Scheduled readers can report findings only; changes must return via the existing authorized writer. Do not treat a desktop-only run as a cloud run.
 
-Use the existing source register and one canonical project. Prepare one consolidated approval containing: verified private owner/repository and branch, approved source identities and relevant business aliases/folders, source scope and backfill/cutoff, cloud scheduler/host/project, proposed weekday cadence and local timezone, output paths and checkpoint, recurring save authority, and local pull-only checkout and triggers (plus whether an existing writer must be paused). Reuse matching jobs and their existing approved schedules. A proposed 8 a.m. weekday run is a reasonable default if the owner has not supplied a preference. Ask once for missing approvals, not repeatedly for the same configuration. Repository approval alone does not grant recurring changes, new connectors or external actions.
+If the full starter package is available, use its copy-ready context-intake workflow; otherwise derive the same prompt from the gates below. Use the existing source register and one canonical project. Prepare one consolidated approval containing: verified private owner/repository and branch, approved source identities and relevant business aliases/folders, source scope and backfill/cutoff, cloud scheduler/host/project, proposed weekday cadence and local timezone, output paths and checkpoint, recurring save authority, and local pull-only checkout and triggers (plus whether an existing writer must be paused). Reuse matching jobs and their existing approved schedules. A proposed 8 a.m. weekday run is a reasonable default if the owner has not supplied a preference. Ask once for missing approvals, not repeatedly for the same configuration. Repository approval alone does not grant recurring changes, new connectors or external actions.
 
 After approval:
 1. Inspect existing jobs and verify exactly one intended writer. Perform the initial agent-run hosted intake with the approved scope and real connectors. Read sources page by page with bounded overlap, stable IDs, deduplication and dated evidence; write only material changes to owning pages and log. Preserve any pending source and cursor if its coverage, validation or required save/readback fails. Record one initial receipt even if no context changed. Keep source receipts, remote revision and durable checkpoint separate; advance only fully covered successful source cursors after verified required destination readback. Never claim a scan is complete merely from an empty result or a partial page.

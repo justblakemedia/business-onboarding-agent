@@ -70,3 +70,32 @@ test('distributable docs contain no source-owner identifiers, credentials or per
   const s=read(name);assert.doesNotMatch(s,/@gmail\.com|ghp_[A-Za-z0-9]{10}|sk-[A-Za-z0-9]{12}|[A-Za-z]:\\Users\\/i,name);
  }
 });
+test('starter includes an explicitly blank private context template and single-writer workflow',()=>{
+ const template=['README.md','AGENTS.md','raw/README.md','wiki/index.md','wiki/overview.md','wiki/offers-and-customers.md','wiki/brand-and-marketing.md','wiki/sales-and-operations.md','wiki/decisions-and-gaps.md','wiki/log.md'];
+ for(const p of template){
+  const file='templates/business-context/'+p;
+  assert.ok(existsSync(new URL(file,root)),file);
+  const body=read(file);
+  assert.match(body,/\[Fill\]|\[Pending\]|\[Unknown\]|\[Business name\]/,file+' lacks blank placeholder');
+  assert.doesNotMatch(body,/\d{2,}\/\d{2,}|\$\d|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https:\/\/|ghp_[A-Za-z0-9]{10}|sk-[A-Za-z0-9]{12}/i,file+' contains concrete customer data or link');
+ }
+ const tr=read('templates/business-context/README.md');
+ assert.match(tr,/copy.*private business workspace/i);
+ assert.match(tr,/never.*starter/i);
+ const w=read('workflows/CONTEXT-INTAKE.md');
+ for(const term of [/one authorized writer/i,/manual refresh/i,/source register/i,/checkpoint/i,/exact commit/i,/first scheduled run/i,/owner approves/i,/no duplicate/i,/do not advance/i])assert.match(w,term);
+ assert.match(read('README.md'),/\]\(templates\/business-context\/README\.md\)/);
+ assert.match(read('README.md'),/\]\(workflows\/CONTEXT-INTAKE\.md\)/);
+});
+test('all relative Markdown links resolve within their own distribution root',()=>{
+ const walk=(url)=>readdirSync(url,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(new URL(x.name+'/',url)):[new URL(x.name,url)]);
+ for(const file of walk(root).filter(u=>u.pathname.endsWith('.md')&&!u.pathname.includes('/delivery/'))){
+  const content=readFileSync(file,'utf8');
+  for(const link of content.matchAll(/\]\(([^)\s]+)\)/g)){
+   const target=link[1].split('#')[0];if(!target||/^[a-z]+:/i.test(target))continue;
+   const url=new URL(target,file);
+   assert.ok(url.href.startsWith(root.href),file.pathname+' escapes root');
+   assert.ok(existsSync(url),file.pathname+' broken '+target);
+  }
+ }
+});

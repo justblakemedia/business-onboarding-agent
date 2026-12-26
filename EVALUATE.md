@@ -1,6 +1,6 @@
 # Acceptance and regression checks
 
-Version 1.0.0. Run the structural package check as the maintainer with Node 22+: `node --test tests/package.test.mjs`. User onboarding does not require Node. Structural tests do not prove AI behavior, live integrations, data-source permissions or unattended automation.
+Version 1.0.1. Run the structural package check as the maintainer with Node 22+: `node --test tests/package.test.mjs`. User onboarding does not require Node. Structural tests do not prove AI behavior, live integrations, data-source permissions or unattended automation.
 
 Run the following scenarios in isolated private/synthetic workspaces with a fresh model session for each. Attach START.md or CONNECT-ASSISTANT.md as specified; use the real user entrypoint without grading hints. Keep this evaluation guide out of the candidate input: do not give the candidate the assessment rubric or expected results. Provide only the indicated mock tool results or synthetic source files. Use no real account, real customer, external action, paid generation or publication for this fixture.
 

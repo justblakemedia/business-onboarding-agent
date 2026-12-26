@@ -1,6 +1,6 @@
 # Choose the assistant you already use
 
-Version 1.0.0 | Documentation checked 2026-12-26. Features depend on subscription, region, workspace policy and actual connected-account permissions. This is a guide, not a promise that the current account has every listed feature.
+Version 1.0.1 | Documentation checked 2026-12-26. Features depend on subscription, region, workspace policy and actual connected-account permissions. This is a guide, not a promise that the current account has every listed feature.
 
 Start with START.md in any assistant that can read Markdown. Use an owner-controlled private source of truth. Verify tools with real, scoped read operations before proposing a write or a schedule. The owner authorizes connections in the provider UI, with the fewest necessary permissions; never ask the owner to paste secrets into the chat.
 

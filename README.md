@@ -19,6 +19,8 @@ If you prefer all the files, use GitHub's Code > Download ZIP from this reposito
 - [START.md](START.md): the complete standalone instructions for first onboarding, refresh and read-only audit.
 - [PLATFORMS.md](PLATFORMS.md): how to get the right tools on ChatGPT, Codex, Claude, Claude Code, Gemini, Gemini CLI, Muse and Grok Bot, including manual fallback.
 - [CONNECT-ASSISTANT.md](CONNECT-ASSISTANT.md): once the private source of truth exists, connect another assistant without rebuilding it.
+- [Blank business context template](templates/business-context/README.md): copy only into the business owner's private workspace when no matching structure exists.
+- [Context intake workflow](workflows/CONTEXT-INTAKE.md): copy-ready prompt and acceptance rules for the single authorized writer or manual refresh.
 - [EVALUATE.md](EVALUATE.md): acceptance checklist and synthetic test cases for the maintainer.
 - [CHANGELOG.md](CHANGELOG.md): version history.
 
@@ -28,4 +30,4 @@ Your company's context belongs in your own private workspace or repository, with
 
 ## Maintainer
 
-Run `node --test tests/package.test.mjs` with Node 22+ if modifying the starter. Structural checks protect release wiring. Live behavior, fresh-session retrieval, authenticated data-source reads, private writeback, and an unattended refresh require distinct observed acceptance tests. See EVALUATE.md. Current release candidate: 1.0.0. No distribution access or license changes are implied.
+Run `node --test tests/package.test.mjs` with Node 22+ if modifying the starter. Structural checks protect release wiring. Live behavior, fresh-session retrieval, authenticated data-source reads, private writeback, and an unattended refresh require distinct observed acceptance tests. See EVALUATE.md. Current release candidate: 1.0.1. No distribution access or license changes are implied.
