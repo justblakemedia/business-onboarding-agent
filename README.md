@@ -20,6 +20,7 @@ Keep business files in your own private workspace. Never put business records or
 - [Connect another assistant](CONNECT-ASSISTANT.md) gives a second reader access to the same approved context.
 - [Blank context template](templates/business-context/README.md) provides the files for a new workspace.
 - [Context intake](workflows/CONTEXT-INTAKE.md) covers manual refresh and one authorized writer.
+- [Client handoff checklist](HANDOFF-CHECKLIST.md) is the plain checklist to run before handing an onboarded agent to a client or contractor.
 
 ## Maintainer checks
 
