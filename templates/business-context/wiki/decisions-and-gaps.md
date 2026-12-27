@@ -1,7 +1,7 @@
 # Decisions and gaps
 
-| Decision or question | Status | Source IDs / date | Owner | Next evidence or action |
-|---|---|---|---|---|
-| [Unknown] | [Unknown] | [Pending] | [Unknown] | [Pending] |
+| Decision or question | Status | Source IDs / date | Owner | Next evidence or action | Review date |
+|---|---|---|---|---|---|
+| [Unknown] | [Unknown] | [Pending] | [Unknown] | [Pending] | [Pending] |
 
-Separate verified, owner-reported, proposed, superseded and unknown. Retain conflicting evidence until the responsible owner or authoritative source resolves it.
+Use YYYY-MM-DD for the next review. Mark an unresolved date Unknown and report it for owner input. Retain conflicting evidence and superseded decisions. Use Closed only when no further review is needed.

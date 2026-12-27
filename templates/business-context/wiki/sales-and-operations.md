@@ -6,4 +6,4 @@ Existing workflows, responsibilities and schedule: [Unknown]
 Operational metrics and current coverage: [Unknown]
 Dependencies, blockages and next actions: [Pending]
 
-Include source IDs and status. Do not infer access, payments or successful execution from a tool label or draft.
+<!-- Include source IDs and status. Do not infer access, payments or successful execution from a tool label or draft. -->

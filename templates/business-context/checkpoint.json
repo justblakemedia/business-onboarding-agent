@@ -1,0 +1,20 @@
+{
+  "business": null,
+  "workspace": null,
+  "revision": null,
+  "stage": null,
+  "writer": null,
+  "signOff": {
+    "status": "pending",
+    "owner": null,
+    "date": null,
+    "revision": null,
+    "evidence": null
+  },
+  "repositoryApproval": null,
+  "intakeApproval": null,
+  "completedStages": [],
+  "blockers": [],
+  "nextAction": null,
+  "cursors": {}
+}

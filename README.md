@@ -1,33 +1,35 @@
 # Business Onboarding Agent
 
-A reusable onboarding guide for a business owner who wants their AI assistant to understand their company, find existing work, and keep verified context up to date.
+Give your assistant one file to build a private business profile from work you already have. You can keep everything local. GitHub is optional.
 
 ## Get started
 
-1. Download [START.md](START.md) (open it and choose Download raw file), or view the file and copy its contents into your private business chat. If your AI can open the private link, paste that link instead.
-2. Open the conversation or project you want to use for this business. Attach START.md.
-3. Paste:
+1. Open [START.md](START.md) and choose Download raw file, or copy its contents. You do not need the entire repository.
+2. Attach the file in your private business project or chat.
+3. Replace the brackets and paste this prompt.
 
-> Onboard my business: [business name or website]. Create or reuse my private GitHub context repository, then propose the ongoing intake for my approval.
+> Onboard my business: [business name or website]. Start with my authorized sources and show me a private draft for review. Local-only is allowed. GitHub is optional. Ask separately before any repository setup or recurring intake.
 
-You do not need the entire repository to get started. The agent first searches the business sources you have authorized, builds a useful profile, and asks only unresolved questions. The owner chooses which accounts, data and recurring writes to approve.
+Your assistant checks authorized sources, shows what it found and flags gaps. Review the exact draft before approving it as your source of truth. That approval covers the business context only. You control repository creation, outbound saves and recurring intake separately.
 
-If you prefer all the files, use GitHub's Code > Download ZIP from this repository, extract it, and open START.md. The guide itself requires no installer or API key; provider subscriptions or permissions may affect which functions work.
+Keep business files in your own private workspace. Never put business records or credentials in this starter. A private repository link requires access. To get all the files, choose Code > Download ZIP and extract the archive. Keep the starter's visibility unchanged.
 
-## Use the right tools
+## When you need more
 
-- [START.md](START.md): the complete standalone instructions for first onboarding, refresh and read-only audit.
-- [PLATFORMS.md](PLATFORMS.md): how to get the right tools on ChatGPT, Codex, Claude, Claude Code, Gemini, Gemini CLI, Muse and Grok Bot, including manual fallback.
-- [CONNECT-ASSISTANT.md](CONNECT-ASSISTANT.md): once the private source of truth exists, connect another assistant without rebuilding it.
-- [Blank business context template](templates/business-context/README.md): copy only into the business owner's private workspace when no matching structure exists.
-- [Context intake workflow](workflows/CONTEXT-INTAKE.md): copy-ready prompt and acceptance rules for the single authorized writer or manual refresh.
-- [EVALUATE.md](EVALUATE.md): acceptance checklist and synthetic test cases for the maintainer.
-- [CHANGELOG.md](CHANGELOG.md): version history.
+- [Connection help](PLATFORMS.md) covers provider permissions and manual options.
+- [Connect another assistant](CONNECT-ASSISTANT.md) gives a second reader access to the same approved context.
+- [Blank context template](templates/business-context/README.md) provides the files for a new workspace.
+- [Context intake](workflows/CONTEXT-INTAKE.md) covers manual refresh and one authorized writer.
 
-This starter is maintained in a private repository. A recipient needs separately authorized repository visibility, or a copy of START.md / a generic ZIP provided by the owner. Sending a private GitHub link does not grant access. Do not make the starter public solely to solve download or connector access.
+## Maintainer checks
 
-Your company's context belongs in your own private workspace or repository, with connections you control. Never store client facts or credentials here. Each assistant learns from the verified files and source register, not from a copied owner account. The starter kit is portable instructions; it does not automatically install an agent, connector, or scheduled task on every platform.
+Use Node 22+ from the starter directory. No dependency installation is required. Replace the example path with the separate private pack directory.
 
-## Maintainer
+```sh
+node --test
+node scripts/lint-pack.mjs ../private-pack
+```
 
-Run `node --test tests/package.test.mjs` with Node 22+ if modifying the starter. Structural checks protect release wiring. Live behavior, fresh-session retrieval, authenticated data-source reads, private writeback, and an unattended refresh require distinct observed acceptance tests. See EVALUATE.md. Current release candidate: 1.0.1. No distribution access or license changes are implied.
+The linter reads local files and returns a nonzero exit code for findings. Run it on a filled pack. The blank template intentionally fails. See [evaluation cases and format](EVALUATE.md) for limits and live checks.
+
+Version 1.1.0 · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)

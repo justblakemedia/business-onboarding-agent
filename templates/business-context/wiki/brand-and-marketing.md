@@ -6,4 +6,4 @@ Channels, content themes and current work: [Unknown]
 Authorized brand/asset pointers and rights limitations: [Unknown]
 Measured performance (date/window, metric, source): [Unknown]
 
-Use sourced brand evidence; distinguish plans from live campaigns and do not infer permission to publish.
+<!-- Use sourced brand evidence; distinguish plans from live campaigns and do not infer permission to publish. -->

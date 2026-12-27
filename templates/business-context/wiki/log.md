@@ -1,6 +1,6 @@
 # Context change log
 
-No intake runs recorded yet.
+Record run IDs here. Keep per-source cursors in the [checkpoint](../checkpoint.json).
 
 | Observed date / run | Material change or no-change | Source coverage and limits | Actual saved revision | Held checkpoints |
 |---|---|---|---|---|

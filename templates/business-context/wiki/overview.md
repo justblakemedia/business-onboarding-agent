@@ -7,4 +7,4 @@ Capacity and major constraints: [Unknown]
 Existing completed work / active projects: [Unknown]
 Next important actions: [Pending]
 
-For each filled material fact include source ID, date and status. Do not invent missing goals.
+<!-- For each filled material fact include source ID, date and status. Do not invent missing goals. -->

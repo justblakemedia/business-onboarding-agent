@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Made local-only onboarding explicit and added owner review of the first compiled revision.
+- Added a current brief, review dates, durable checkpoint and per-source cursors.
+- Limited outbound tools after untrusted reads and separated the private save and intake approvals.
+- Added an offline pack linter, synthetic evaluation cases and the MIT license.
+
 ## 1.0.1 (release candidate)
 
 - Added a blank, copy-only context template and an intake prompt/runbook for a single authorized writer. Added blank-template hygiene and relative-link checks.
