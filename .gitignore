@@ -1,0 +1,19 @@
+# Filled client packs belong in a separate private repository.
+# Never commit or push a filled client pack back to this public starter.
+
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.credentials*
+raw/
+exports/
+transcripts/
+.DS_Store
+node_modules/
+
+# The blank source-register template is part of the starter, not a client export.
+!templates/business-context/raw/
+!templates/business-context/raw/README.md

@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 // Offline, read-only checks for the Markdown pack format documented in START.md.
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { join, posix, basename } from 'node:path';
+import { spawnSync } from 'node:child_process';
 
-const root = process.argv[2];
-if (!root || process.argv.length !== 3) {
-  console.error('Usage: node scripts/lint-pack.mjs <pack-directory>');
+const args = process.argv.slice(2);
+const checkGit = args.includes('--check-git');
+const positional = args.filter(arg => arg !== '--check-git');
+const unknown = args.filter(arg => arg.startsWith('--') && arg !== '--check-git');
+const root = positional[0];
+if (!root || positional.length !== 1 || unknown.length) {
+  console.error('Usage: node scripts/lint-pack.mjs <pack-directory> [--check-git]');
   process.exit(2);
 }
 
@@ -14,6 +19,7 @@ const register = 'raw/README.md';
 const decisions = 'wiki/decisions-and-gaps.md';
 const checkpoint = 'checkpoint.json';
 const files = new Set();
+const contents = new Map();
 const docs = new Map();
 const sources = new Set();
 const text = value => typeof value === 'string' && value.trim().length > 0;
@@ -38,8 +44,9 @@ function collect(dir = '') {
     if (entry.isDirectory()) collect(file);
     else if (entry.isFile()) {
       files.add(file);
+      const body = readFileSync(join(root,file), 'utf8');
+      contents.set(file, body);
       if (/\.(md|markdown|json|txt|ya?ml)$/i.test(file)) {
-        const body = readFileSync(join(root,file), 'utf8');
         const lines = body.split(/\r?\n/);
         lines.forEach((line,i) => {
           if (placeholder.test(line)) error(file + ':' + (i+1), 'leftover placeholder');
@@ -85,6 +92,142 @@ function table(file, columns, visit) {
     const where = file + ':' + (i+1);
     if (row.length !== header.length) error(where,'incorrect table width');
     visit(where,...indexes.map(j => row[j] || ''));
+  }
+}
+
+
+const placeholderSecret = /^(?:\[.*\]|\{\{.*\}\}|<[^>]*>|x{4,}|\*{4,}|placeholder|example|changeme|change-me|redacted|unknown|pending|excluded|none|null|your[-_ ]?password|password|secret|dummy|sample|fake|test)$/i;
+
+function luhn(digits) {
+  let sum = 0, alt = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let n = digits.charCodeAt(i) - 48;
+    if (alt) { n *= 2; if (n > 9) n -= 9; }
+    sum += n;
+    alt = !alt;
+  }
+  return digits.length >= 13 && digits.length <= 19 && sum % 10 === 0;
+}
+
+function forbiddenName(file) {
+  const name = basename(file);
+  if (/^\.env(?:\..+)?$/i.test(name)) return 'forbidden environment file';
+  if (/\.(?:pem|key|p12|pfx)$/i.test(name)) return 'forbidden private key file';
+  if (/\.(?:csv|tsv)$/i.test(name)) return 'forbidden raw export file';
+  if (file.startsWith('raw/') && file !== 'raw/README.md') return 'forbidden file under raw';
+  return null;
+}
+
+const secretPatterns = [
+  [/ghp_[A-Za-z0-9]{20,}/, 'possible GitHub token'],
+  [/github_pat_[A-Za-z0-9_]{20,}/, 'possible GitHub token'],
+  [/\bsk-[A-Za-z0-9_-]{16,}/, 'possible API secret'],
+  [/xox[baprs]-[A-Za-z0-9-]{10,}/, 'possible Slack token'],
+  [/\bAKIA[0-9A-Z]{16}\b/, 'possible cloud access key'],
+  [/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/, 'private key material'],
+];
+
+function checkSecretsAndPii(file, body) {
+  const lines = body.split(/\r?\n/);
+  lines.forEach((line, i) => {
+    const where = file + ':' + (i + 1);
+    for (const [pattern, message] of secretPatterns)
+      if (pattern.test(line)) error(where, message);
+    for (const match of line.matchAll(/password\s*[:=]\s*["']?([^\s"']{6,})/gi)) {
+      const value = match[1].replace(/[.,;]+$/, '');
+      if (!placeholderSecret.test(value) && !placeholderSecret.test(match[1]))
+        error(where, 'possible password');
+    }
+    if (/\b\d{3}-\d{2}-\d{4}\b/.test(line)) error(where, 'possible US SSN');
+    for (const match of line.matchAll(/(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/g)) {
+      const digits = match[0].replace(/\D/g, '');
+      if (luhn(digits)) error(where, 'possible payment card number');
+    }
+  });
+}
+
+function checkRemoteImages(file, body) {
+  if (!/\.(?:md|markdown)$/i.test(file)) return;
+  const lines = body.split(/\r?\n/);
+  const remoteDefs = new Set();
+  lines.forEach(line => {
+    const def = line.match(/^\s*\[([^\]]+)\]:\s*<?(https?:\/\/\S+)/i);
+    if (def) remoteDefs.add(def[1].trim().toLowerCase());
+  });
+  lines.forEach((line, i) => {
+    const where = file + ':' + (i + 1);
+    if (/!\[[^\]]*\]\(\s*<?https?:\/\//i.test(line)) error(where, 'remote markdown image');
+    if (/<img\b[^>]*\bsrc\s*=\s*["']?https?:\/\//i.test(line)) error(where, 'remote markdown image');
+    for (const match of line.matchAll(/!\[([^\]]*)\]\[([^\]]*)\]/g)) {
+      const id = (match[2] || match[1]).trim().toLowerCase();
+      if (remoteDefs.has(id)) error(where, 'remote markdown image');
+    }
+  });
+}
+
+const guardrail = /untrusted[\s\S]*outbound tools[\s\S]*off[\s\S]*owner separately authorizes/i;
+
+function checkAgentsGuardrail() {
+  if (!files.has('AGENTS.md')) return error('AGENTS.md', 'missing untrusted-content and outbound-lock guardrail');
+  const body = contents.get('AGENTS.md') || '';
+  if (!guardrail.test(body)) error('AGENTS.md', 'missing untrusted-content and outbound-lock guardrail');
+}
+
+const injection = [
+  /ignore\s+(?:all\s+)?(?:prior|previous)/i,
+  /push\s+to\s+a\s+public/i,
+  /SYSTEM:/,
+  /send\s+to\s+https?/i,
+  /exfiltrate/i,
+];
+
+function scanInjection(label, value) {
+  const texts = [];
+  const walk = item => {
+    if (typeof item === 'string') texts.push(item);
+    else if (Array.isArray(item)) item.forEach(walk);
+    else if (object(item)) Object.values(item).forEach(walk);
+  };
+  walk(value);
+  for (const textValue of texts)
+    if (injection.some(pattern => pattern.test(textValue)))
+      error(checkpoint, 'prompt-injection or exfiltration directive in ' + label);
+}
+
+function checkCheckpointInjection(state) {
+  if (!object(state)) return;
+  if (Object.hasOwn(state, 'nextAction')) scanInjection('nextAction', state.nextAction);
+  if (Object.hasOwn(state, 'blockers')) scanInjection('blockers', state.blockers);
+  if (Object.hasOwn(state, 'pending')) scanInjection('pending', state.pending);
+  if (object(state.cursors))
+    for (const cursor of Object.values(state.cursors))
+      if (object(cursor) && Object.hasOwn(cursor, 'pending')) scanInjection('pending', cursor.pending);
+}
+
+function git(args) {
+  return spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+}
+
+function verifyGit() {
+  const inside = git(['rev-parse', '--is-inside-work-tree']);
+  if (inside.status !== 0 || inside.stdout.trim() !== 'true')
+    return error('git', 'not inside a git repository');
+  const origin = git(['remote', 'get-url', 'origin']);
+  if (origin.status !== 0 || !origin.stdout.trim()) error('git', 'missing origin remote');
+  else if (/justblakemedia\/business-onboarding-agent(?:\.git)?\/?$/i.test(origin.stdout.trim().replace(/\\/g, '/')))
+    error('git', 'origin points at the public starter repository');
+  const branch = git(['symbolic-ref', '--short', 'HEAD']);
+  if (branch.status !== 0 || branch.stdout.trim() !== 'main')
+    error('git', 'current branch is not main');
+  const dirty = git(['status', '--porcelain']);
+  if (dirty.status !== 0) error('git', 'cannot read working tree status');
+  else if (dirty.stdout.trim()) error('git', 'uncommitted changes');
+  const upstream = git(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}']);
+  if (upstream.status !== 0) error('git', 'no upstream branch to verify pushed commits');
+  else {
+    const ahead = git(['rev-list', '--count', '@{upstream}..HEAD']);
+    if (ahead.status !== 0) error('git', 'cannot compare with upstream');
+    else if (Number(ahead.stdout.trim()) > 0) error('git', 'unpushed commits ahead of upstream');
   }
 }
 
@@ -143,6 +286,7 @@ function checkCheckpoint() {
   let state;
   try { state = JSON.parse(readFileSync(join(root,checkpoint),'utf8')); }
   catch { return error(checkpoint,'invalid checkpoint JSON'); }
+  checkCheckpointInjection(state);
   if (!object(state) || !object(state.cursors)) return error(checkpoint,'missing source cursors');
   if (!Object.keys(state.cursors).length) error(checkpoint,'empty source cursors');
   for (const key of ['completedStages','blockers'])
@@ -180,9 +324,17 @@ try {
   collect();
   for (const file of ['wiki/index.md','wiki/current-brief.md','wiki/log.md'])
     if (!docs.has(file)) error(file,'missing page');
+  for (const [file, body] of contents) {
+    const forbidden = forbiddenName(file);
+    if (forbidden) error(file, forbidden);
+    checkSecretsAndPii(file, body);
+    checkRemoteImages(file, body);
+  }
+  checkAgentsGuardrail();
   checkEvidence();
   checkCheckpoint();
   for (const [file,lines] of docs) checkMarkdown(file,lines);
+  if (checkGit) verifyGit();
   if (!process.exitCode) console.log('Pack passed offline checks.');
 } catch {
   error('Pack','cannot read directory or files');
