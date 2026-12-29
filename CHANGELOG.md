@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- Let one recorded owner approval cover repeated intake saves within the approved sources, files and private destination.
+- Separated content linting before a save from Git verification afterward, and added an approved-connector fallback for cloud runs.
+- Placed new packs in `context/` in template-created repositories and added a check for concurrent remote changes.
+- Limited holds to failed sources or individual unreadable items, supported collection cursors, and made overdue reviews warnings.
+
 ## 1.1.0
 
 - Made local-only onboarding explicit and added owner review of the first compiled revision.

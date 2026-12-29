@@ -1,6 +1,6 @@
 # Context index
 
-Read the [current brief](current-brief.md) next. Check [revision and approval](../checkpoint.json) for [Business name].
+Read the [current brief](current-brief.md) next. Check [revision and approval receipt](../checkpoint.json) for [Business name].
 
 | Question | Owning page |
 |---|---|
