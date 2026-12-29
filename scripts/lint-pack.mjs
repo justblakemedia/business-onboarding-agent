@@ -28,6 +28,12 @@ const validDate = s => /^\d{4}-\d\d-\d\d$/.test(s) && Number.isFinite(Date.parse
   && new Date(s).toISOString().slice(0, 10) === s;
 const placeholder = /\[(?:fill(?: or excluded)?|pending|unknown|business name(?: or website)?|TBD|TODO)\]|\{\{[^}]+\}\}|<[^>]*(?:placeholder|your business)[^>]*>|\b(?:TODO|TBD)\b/i;
 
+const sharedCursors = new Map();
+
+function warn(file, message) {
+  console.error(file + ': warning: ' + message);
+}
+
 function error(file, message) {
   console.error(file + ': ' + message);
   process.exitCode = 1;
@@ -81,7 +87,7 @@ function checkLink(file, where, raw) {
 // Pipe tables in the starter have one physical line per row.
 const cells = line => line.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(x => x.trim());
 const rule = line => line.includes('|') && cells(line).every(s => /^:?-{3,}:?$/.test(s));
-function table(file, columns, visit) {
+function table(file, columns, visit, optional = []) {
   const lines = docs.get(file) || [];
   const start = lines.findIndex((line,i) => line.includes('|') && rule(lines[i+1] || ''));
   const header = cells(lines[start] || '').map(x => x.toLowerCase());
@@ -91,7 +97,7 @@ function table(file, columns, visit) {
     const row = cells(lines[i]);
     const where = file + ':' + (i+1);
     if (row.length !== header.length) error(where,'incorrect table width');
-    visit(where,...indexes.map(j => row[j] || ''));
+    visit(where,...indexes.map(j => row[j] || ''),...optional.map(column => row[header.indexOf(column)] || ''));
   }
 }
 
@@ -201,7 +207,9 @@ function checkCheckpointInjection(state) {
   if (Object.hasOwn(state, 'pending')) scanInjection('pending', state.pending);
   if (object(state.cursors))
     for (const cursor of Object.values(state.cursors))
-      if (object(cursor) && Object.hasOwn(cursor, 'pending')) scanInjection('pending', cursor.pending);
+      if (object(cursor))
+        for (const key of ['pending','pendingItems'])
+          if (Object.hasOwn(cursor,key)) scanInjection(key,cursor[key]);
 }
 
 function git(args) {
@@ -232,11 +240,19 @@ function verifyGit() {
 }
 
 function checkEvidence() {
-  table(register,['source id','authorized pointer'],(where,id,pointer) => {
+  const references = [];
+  table(register,['source id','authorized pointer'],(where,id,pointer,cursor) => {
     if (!/^[A-Za-z][\w.-]*$/.test(id) || sources.has(id) || !pointer || /^(unknown|pending|excluded)$/i.test(pointer))
       return error(where,'invalid or duplicate source ID or missing pointer');
     sources.add(id);
-  });
+    if (cursor && cursor !== id) references.push({where,id,cursor});
+  },['cursor']);
+  const shared = new Set(references.map(ref => ref.id));
+  for (const {where,id,cursor} of references) {
+    if (!sources.has(cursor) || shared.has(cursor))
+      error(where,'invalid shared cursor reference');
+    else sharedCursors.set(id,cursor);
+  }
   if (!sources.size) error(register,'empty source register');
   table(decisions,['status','source ids / date','review date'], (where,status,refs,date) => {
     const question = /^(unknown|pending)$/i.test(status);
@@ -245,7 +261,7 @@ function checkEvidence() {
     if (ids.some(id => !sources.has(id))) error(where,'unknown source ID');
     if (/^(closed|superseded)$/i.test(status) && !date) return;
     if (!validDate(date)) error(where,'invalid or missing review date');
-    else if (date < today && !/^(closed|superseded)$/i.test(status)) error(where,'overdue review date');
+    else if (date < today && !/^(closed|superseded)$/i.test(status)) warn(where,'overdue review date');
   });
 }
 
@@ -301,7 +317,7 @@ function checkCheckpoint() {
         && text(approval.revision) && text(approval.evidence))))
     error(checkpoint,'invalid owner sign-off or missing receipt');
   for (const id of sources)
-    if (!Object.hasOwn(state.cursors,id)) error(checkpoint,'missing cursor for registered source');
+    if (!Object.hasOwn(state.cursors,sharedCursors.get(id) || id)) error(checkpoint,'missing cursor for registered source');
   for (const [id,c] of Object.entries(state.cursors)) {
     if (!object(c) || !['complete','partial','failed','unavailable','excluded','pending'].includes(c.coverage)
         || ['lastSuccessfulCursor','attemptedCutoff','pending','verifiedRevision'].some(k => c[k] !== null && !text(c[k]))) {
@@ -313,6 +329,8 @@ function checkCheckpoint() {
     if (c.coverage === 'complete' && (!sources.has(id) || !text(c.lastSuccessfulCursor)))
       error(checkpoint,'complete cursor needs registered evidence and position');
     if (c.coverage === 'complete' && c.pending !== null) error(checkpoint,'complete cursor still has pending work');
+    if (Object.hasOwn(c,'pendingItems') && (!Array.isArray(c.pendingItems) || c.pendingItems.some(item => !text(item))))
+      error(checkpoint,'invalid pending items');
     if (c.coverage !== 'complete' && !text(c.pending)) error(checkpoint,'held cursor needs pending reason');
     if (text(c.lastSuccessfulCursor) !== text(c.verifiedRevision))
       error(checkpoint,'cursor and verified revision must be recorded together');

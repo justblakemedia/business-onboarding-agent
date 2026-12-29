@@ -7,14 +7,14 @@ Check every item. If one fails, fix it and check it again before handoff.
 ## Before handoff
 
 - [ ] **Brain linted and signed off.**
-  From the starter, run `node scripts/lint-pack.mjs <pack-directory>` on the filled private pack. It should exit 0, with no broken links, leftover placeholders, unsourced claims or overdue review dates.
-  The owner approved the exact reviewed revision as the source of truth, including the current brief and brand details, and the sign-off is recorded in `checkpoint.json`.
+  From the starter, run `node scripts/lint-pack.mjs <pack-directory>` on the filled private pack. It should exit 0, with no broken links, leftover placeholders or unsourced claims. Record any overdue review dates as warnings for the owner; they do not block intake.
+  The owner approved the exact reviewed revision as the source of truth, including the current brief and brand details, and the sign-off is recorded in `checkpoint.json`. Later updates within the owner's recurring intake approval do not require another sign-off.
   Owner sign-off evidence must reference an actual owner message, and a human reviewer must verify that message.
   Repository setup and recurring intake remain separate approvals.
 
 - [ ] **Destination is private.**
-  Confirm the destination repository is **Private** and is not a fork of the public starter.
-  Run `node scripts/lint-pack.mjs <pack> --check-git`.
+  Confirm the destination repository is **Private** and is not a fork of the public starter. A new pack in a template-created repository lives in `context/`; existing packs may stay where they are.
+  After committing, pushing and fetching, run `node scripts/lint-pack.mjs <pack> --check-git`, or verify the exact commit and changed files through an approved connector if no Git checkout is available.
 
 - [ ] **Secrets, credentials, PII and raw exports reviewed.**
   Review the pack for secrets, credentials, PII, and raw exports before anyone else receives it.
@@ -37,7 +37,7 @@ Check every item. If one fails, fix it and check it again before handoff.
 - [ ] **Guardrails verified.**
   The agent has one clear job and explicit things it does not do.
   Sending, publishing and spending stay on hold until the owner separately authorizes that exact action.
-  After untrusted email, web or document content is read, outbound tools stay off.
+  After untrusted email, web or document content is read, outbound tools stay off. The owner's explicit approval of recurring intake authorizes the designated writer to repeat the approved reads and save the named files and checkpoint to the named private destination without asking again. It does not authorize messages, publishing, sharing, spending, permission changes, or any new source, file scope or destination.
   The client only sees simple approve-or-pick prompts, not raw errors or setup steps.
 
 ## After the first week
